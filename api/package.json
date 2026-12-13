@@ -1,0 +1,32 @@
+{
+  "name": "stack-scraping-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "json2ts -i schemas -o models --bannerComment= --no-additionalProperties",
+    "pretest": "npm run generate",
+    "test": "vitest run --coverage",
+    "pretypecheck": "npm run generate",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "npm run generate",
+    "build": "tsc",
+    "preintegration": "npm run generate",
+    "integration": "node --env-file-if-exists=../.env.local node_modules/vitest/vitest.mjs run --config integration.config.ts",
+    "migrate": "node --env-file-if-exists=../.env.local dist/src/scripts/migrate.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "inversify": "^8.3.1",
+    "pg": "^8.23.1",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "json-schema-to-typescript": "^16.0.0",
+    "ts-mockery": "^2.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

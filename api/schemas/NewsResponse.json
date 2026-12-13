@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NewsResponse",
+  "type": "object",
+  "properties": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "filter": { "enum": ["all", "long", "short"] },
+    "stories": { "type": "array", "maxItems": 30, "items": { "$ref": "Story.json" } }
+  },
+  "required": ["timestamp", "filter", "stories"],
+  "additionalProperties": false
+}
