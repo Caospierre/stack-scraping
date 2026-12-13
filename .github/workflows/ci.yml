@@ -1,0 +1,125 @@
+name: Verify and release
+
+on:
+  pull_request:
+    branches: [main, preparation]
+  push:
+    branches: [main, preparation]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend unit tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm --prefix api ci
+      - run: npm run typecheck:backend
+      - run: npm run test:backend
+
+  frontend:
+    name: Frontend unit tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm --prefix app ci
+      - run: npm run typecheck:frontend
+      - run: npm run test:frontend
+
+  integration:
+    name: PostgreSQL integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: stack_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d stack_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm --prefix api ci
+      - run: npm --prefix api run build
+      - name: Check idempotent migration and HTTP to SQL integration
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/stack_ci
+        run: npm run migrate && npm run migrate && npm run integration
+
+  build:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [backend, frontend, integration]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm --prefix api ci && npm --prefix app ci
+      - run: npm ci
+      - run: npm run typecheck:tools
+      - run: npm run build:release
+      - run: git diff --exit-code -- api/models
+
+  production:
+    needs: [backend, frontend, integration, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: stack-scraping-production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm --prefix api ci && npm --prefix app ci
+      - run: npm run build:release
+      - run: npm install --global vercel@69.1.0
+      - name: Migrate and deploy the verified revision
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          umask 077
+          vercel pull --cwd dist --yes --environment=production
+          (cd api && node --env-file=../dist/.vercel/.env.production.local dist/src/scripts/migrate.js)
+          deployment_url="$(vercel deploy --cwd dist --prebuilt --prod --json | jq -er '
+            .url // .deployment.url // .deploymentUrl
+            | select(type == "string")
+            | sub("^https://"; "")
+            | select(test("^[a-zA-Z0-9-]+[.]vercel[.]app/?$"))
+            | "https://" + .
+          ')"
+          printf '## Production deployment\n\n[Open Stack Scraping](%s)\n\n%s\n' \
+            "$deployment_url" "$deployment_url" >> "$GITHUB_STEP_SUMMARY"

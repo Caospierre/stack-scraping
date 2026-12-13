@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.data/
+.env*
+.vercel/
+*.pem
+*.key
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.sql.gz
+*.dump

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/stack.svg" />
+    <title data-text="tab"></title>
+    <link rel="stylesheet" href="/src/styles/style.css" />
+  </head>
+  <body>
+    <header>
+      <b
+        ><svg
+          width="31"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="#56e3ca"
+          stroke-width="3"
+        >
+          <path d="M2 9L16 2L30 9L16 16Z M2 16L16 23L30 16 M2 23L16 30L30 23" /></svg
+        ><i data-text="brand"></i></b
+      ><span data-text="docs"></span
+      ><select id="language" data-label="language">
+        <option value="en" data-text="english"></option>
+        <option value="es" data-text="spanish"></option></select
+      ><button id="menu" aria-expanded="false" aria-controls="index" data-text="menu"></button>
+    </header>
+    <nav id="index">
+      <h3 data-text="start"></h3>
+      <a href="#overview" data-text="overview"></a>
+      <h3 data-text="demo"></h3>
+      <a href="#all" data-text="all"></a>
+      <a href="#long" data-text="long"></a>
+      <a href="#short" data-text="short"></a>
+      <h3 data-text="reference"></h3>
+      <a href="#rules" data-text="rules"></a>
+      <a href="#fields" data-text="fields"></a>
+    </nav>
+    <main>
+      <div class="crumb"><span data-text="crumb"></span><strong data-text="heading"></strong></div>
+      <article id="overview">
+        <h1 data-text="heading"></h1>
+        <p data-text="intro"></p>
+        <section id="demo">
+          <div class="line">
+            <h2 data-text="demo"></h2>
+            <small id="source"></small>
+          </div>
+          <div id="modes" role="group" data-label="query">
+            <button data-mode="all" data-text="all"></button
+            ><button data-mode="long">
+              <i data-text="long"></i><span data-text="longHint"></span></button
+            ><button data-mode="short">
+              <i data-text="short"></i><span data-text="shortHint"></span>
+            </button>
+          </div>
+          <div class="line report">
+            <time id="requested" hidden></time
+            ><button id="download" data-text="download" disabled></button>
+          </div>
+          <div class="line summary" role="status">
+            <strong id="count"></strong><span id="order"></span>
+          </div>
+          <table data-label="table">
+            <thead>
+              <tr>
+                <th data-text="rank"></th>
+                <th data-text="title"></th>
+                <th data-text="points"></th>
+                <th data-text="comments"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section id="rules">
+          <h2 data-text="rules"></h2>
+          <p data-text="rulesText"></p>
+        </section>
+        <section id="fields">
+          <h2 data-text="fields"></h2>
+          <p data-text="fieldsText"></p>
+          <a href="#overview" data-text="back"></a>
+        </section>
+      </article>
+    </main>
+    <button id="terminal" aria-controls="inspector" aria-expanded="false" data-label="toggle">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="m4 5 6 6-6 6m9 0h7" />
+      </svg>
+    </button>
+    <dialog id="inspector" aria-labelledby="terminalTitle">
+      <div class="line">
+        <h2 id="terminalTitle" data-text="terminalTitle"></h2>
+        <button id="close" data-label="close" autofocus>×</button>
+      </div>
+      <p data-text="readOnly"></p>
+      <div id="requests" tabindex="0" role="region" data-label="history"></div>
+    </dialog>
+    <template id="request">
+      <div class="exchange">
+        <code></code>
+        <div class="line"><span></span><b></b></div>
+        <pre tabindex="0"></pre>
+      </div>
+    </template>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
