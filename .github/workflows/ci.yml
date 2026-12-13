@@ -122,6 +122,11 @@ jobs:
           node-version: 24
       - run: npm --prefix api ci && npm --prefix app ci
       - run: npm ci
+      - name: Audit all dependency lockfiles
+        run: |
+          npm audit --audit-level=low
+          npm --prefix api audit --audit-level=low
+          npm --prefix app audit --audit-level=low
       - run: npm run typecheck:tools
       - run: npm run build:release
       - run: git diff --exit-code -- api/models
