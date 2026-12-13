@@ -1,4 +1,7 @@
 {
+  "openSource": "View discussion on Hacker News ↗",
+  "closeSource": "Close story details",
+  "discussionNote": "Opens in a new tab. Points and comments may have changed since this request.",
   "download": "Download CSV",
   "timestamp": "Request time (UTC)",
   "filter": "Filter",
@@ -30,7 +33,7 @@
   "points": "Points",
   "comments": "Comments",
   "back": "Back to overview ↑",
-  "rulesText": "Filters always use the original title. Standalone symbols are ignored. Hyphenated words and contractions count as one word. “This is - a self-explained example” counts as five words.",
+  "rulesText": "Filters always use the original title. Count each group separated by whitespace if it contains a letter or number. Ignore standalone symbols. Node.js, A/B and self-explained each count as one word. “This is - a self-explained example” counts as five words.",
   "fieldsText": "Rank is the original position from 1 to 30. Headlines retain their original language. Points measure popularity and comments count replies. Ties keep the original order.",
   "order_all": "Original rank ↑",
   "order_long": "Comments ↓",

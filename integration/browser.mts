@@ -21,7 +21,33 @@ async function verifyTerminal() {
   const body: NewsResponse = await response.json()
   assert.equal(body.timestamp, timestamp)
   assert.equal(body.filter, url.searchParams.get('filter'))
-  assert.deepEqual(body.stories, await table())
+  assert.deepEqual(
+    body.stories.map(({ rank, title, points, comments }) => ({ rank, title, points, comments })),
+    await table(),
+  )
+  const titles = page.locator('tbody .story-title')
+  assert.equal(await titles.count(), body.stories.length)
+  await titles.first().click()
+  assert.equal(await page.locator('#storyTitle').textContent(), body.stories[0].title)
+  assert.equal(
+    await page.locator('#storyLink').getAttribute('href'),
+    'https://news.ycombinator.com' + body.stories[0].discussionPath,
+  )
+  if (body.stories.length > 1) {
+    await titles.nth(1).click()
+    assert.equal(await page.locator('dialog[open]').count(), 1)
+    assert.equal(await page.locator('#storyTitle').textContent(), body.stories[1].title)
+    assert.equal(
+      await page.locator('#storyLink').getAttribute('href'),
+      'https://news.ycombinator.com' + body.stories[1].discussionPath,
+    )
+  }
+  await page.click('#terminal')
+  assert.ok(await page.locator('#discussion').isHidden())
+  await titles.first().click()
+  assert.ok(await page.locator('#inspector').isHidden())
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#discussion').isHidden())
   assert.deepEqual((await log()).at(-1), { timestamp, filter: url.searchParams.get('filter') })
   const time = page.locator('#requested')
   assert.equal(await time.getAttribute('datetime'), timestamp)
@@ -132,7 +158,7 @@ try {
         : all
             .filter(
               ({ title }) =>
-                title.match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)!.length > 5 ===
+                (title.replace(/[^\p{L}\p{N}\s]/gu, '').match(/\S+/gu) ?? []).length > 5 ===
                 (mode === 'long'),
             )
             .sort((a, b) => b[metric] - a[metric] || a.rank - b.rank)

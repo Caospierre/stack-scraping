@@ -2,6 +2,11 @@ import type { Filter, Cells, Story, Translator } from '../models/contracts.ts'
 export class NewsPresenter {
   constructor(private readonly language: Translator) {}
 
+  discussionUrl(path?: string) {
+    if (!path || !/^\/item[?]id=[1-9][0-9]*$/.test(path)) return null
+    return 'https://news.ycombinator.com' + path
+  }
+
   target(page: string) {
     if (page === 'overview') return null
     return ['all', 'short', 'long'].includes(page) ? 'demo' : page

@@ -3,6 +3,7 @@ export type Status = 'loading' | 'error' | undefined
 export type Story = {
   rank: number
   title: string
+  discussionPath?: string
   localizedTitles?: Partial<Record<string, string>>
   points: number
   comments: number

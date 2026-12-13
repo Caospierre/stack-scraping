@@ -21,7 +21,7 @@ test('the real handler stores exactly the metadata returned for each filter', as
     Array.from(
       { length: 30 },
       (_, index) =>
-        `<tr class="athing"><td class="rank">${index + 1}.</td><td class="titleline"><a>${index % 2 ? 'One two three four five six' : 'Short title'}</a></td></tr><tr><td class="subtext"><span class="score">${index} points</span><a>${index} comments</a></td></tr>`,
+        `<tr class="athing" id="${1000 + index}"><td class="rank">${index + 1}.</td><td class="titleline"><a>${index % 2 ? 'One two three four Node.js today' : 'One two - three four A/B'}</a></td></tr><tr><td class="subtext"><span class="score">${index} points</span><a>${index} comments</a></td></tr>`,
     ).join('') +
     '</table>'
   vi.stubGlobal('fetch', async () => new Response(html))
@@ -38,6 +38,9 @@ test('the real handler stores exactly the metadata returned for each filter', as
     expect(body.filter).toBe(filter)
     expect(body.stories).toHaveLength(filter === 'all' ? 30 : 15)
     expect(body.stories[0].rank).toBe({ all: 1, long: 30, short: 29 }[filter])
+    for (const story of body.stories) {
+      expect(story.discussionPath).toBe('/item?id=' + (999 + story.rank))
+    }
     const result = await pool.query(
       'SELECT requested_at, filter FROM news_usage WHERE requested_at=$1 AND filter=$2',
       [body.timestamp, filter],

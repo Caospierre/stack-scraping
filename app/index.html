@@ -99,6 +99,15 @@
         <path d="m4 5 6 6-6 6m9 0h7" />
       </svg>
     </button>
+    <dialog id="discussion" aria-labelledby="storyTitle" aria-describedby="discussionNote">
+      <form method="dialog" class="line">
+        <strong>Hacker News</strong>
+        <button data-label="closeSource" autofocus>×</button>
+      </form>
+      <h2 id="storyTitle"></h2>
+      <p id="discussionNote" data-text="discussionNote"></p>
+      <a id="storyLink" target="_blank" rel="noopener noreferrer" data-text="openSource"></a>
+    </dialog>
     <dialog id="inspector" aria-labelledby="terminalTitle">
       <div class="line">
         <h2 id="terminalTitle" data-text="terminalTitle"></h2>

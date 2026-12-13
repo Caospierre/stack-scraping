@@ -2,7 +2,7 @@ import type { Story } from '../../models/Story.js'
 import type { Usage } from '../../models/Usage.js'
 
 export function wordCount(title: string) {
-  return title.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)?.length ?? 0
+  return title.split(/\s+/u).filter((token) => /[\p{L}\p{N}]/u.test(token)).length
 }
 
 export function select(stories: Story[], mode: Usage['filter']) {

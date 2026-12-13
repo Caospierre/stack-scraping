@@ -15,6 +15,11 @@ export function translate() {
     el.setAttribute('aria-label', language.t(el.dataset.label!))
 }
 
+function closeDiscussion() {
+  const panel = $<HTMLDialogElement>('#discussion')
+  if (panel.open) panel.close()
+}
+
 export function bind(
   change: Navigate,
   switchLanguage: (locale: string) => void,
@@ -30,12 +35,15 @@ export function bind(
   }
   toggle.onclick = () => {
     if (dialog.open) return close()
+    closeDiscussion()
     dialog.show()
     toggle.setAttribute('aria-expanded', 'true')
   }
   $('#close').onclick = close
   document.onkeydown = (event) => {
-    if (dialog.open && event.key === 'Escape') close()
+    if (event.key !== 'Escape') return
+    if (dialog.open) close()
+    else closeDiscussion()
   }
   $<HTMLSelectElement>('#language').onchange = () =>
     switchLanguage($<HTMLSelectElement>('#language').value)
@@ -67,6 +75,7 @@ export function highlight(page: string, scroll: boolean) {
 }
 
 export function render(mode: Filter, source: string, rows: Story[], message?: string) {
+  closeDiscussion()
   $('#source').textContent = language.t(source)
   for (const button of document.querySelectorAll<HTMLElement>('[data-mode]')) {
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
@@ -76,9 +85,27 @@ export function render(mode: Filter, source: string, rows: Story[], message?: st
   $('#order').textContent = order
   $('#count').textContent = count
   $('tbody').replaceChildren(
-    ...cells.map((values) => {
+    ...cells.map((values, index) => {
       const row = document.createElement('tr')
       for (const value of values) row.insertCell().textContent = String(value)
+      const url = presenter.discussionUrl(rows[index]?.discussionPath)
+      if (url) {
+        const button = document.createElement('button')
+        button.className = 'story-title'
+        button.textContent = values[1]
+        button.setAttribute('aria-haspopup', 'dialog')
+        button.setAttribute('aria-controls', 'discussion')
+        button.onclick = () => {
+          const panel = $<HTMLDialogElement>('#discussion')
+          const link = $<HTMLAnchorElement>('#storyLink')
+          if (panel.open && link.href === url) return panel.close()
+          if ($<HTMLDialogElement>('#inspector').open) $('#terminal').click()
+          $('#storyTitle').textContent = values[1]
+          link.href = url
+          panel.show()
+        }
+        row.cells[1].replaceChildren(button)
+      }
       return row
     }),
   )

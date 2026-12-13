@@ -10,6 +10,10 @@
     "title": {
       "type": "string"
     },
+    "discussionPath": {
+      "type": "string",
+      "pattern": "^/item[?]id=[1-9][0-9]*$"
+    },
     "points": {
       "type": "integer",
       "minimum": 0

@@ -34,13 +34,22 @@ test('language control and tab title have translation bindings', () => {
 test('terminal has a named dialog, read-only output and labelled toggle', () => {
   const doc = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html')
   expect(doc.querySelector('#terminal')!.getAttribute('aria-controls')).toBe('inspector')
-  expect(doc.querySelector('dialog')!.getAttribute('aria-labelledby')).toBe('terminalTitle')
+  expect(doc.querySelector('#inspector')!.getAttribute('aria-labelledby')).toBe('terminalTitle')
   expect(doc.querySelector('template')!.content.querySelector('pre')).toBeTruthy()
-  expect(doc.querySelector('dialog input')).toBeNull()
+  expect(doc.querySelector('#inspector input')).toBeNull()
 })
 
 test('CSV is disabled before the first response', () => {
   const doc = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html')
   expect(doc.querySelector<HTMLButtonElement>('#download')!.disabled).toBe(true)
   expect(doc.querySelector<HTMLButtonElement>('#download')!.dataset.text).toBe('download')
+})
+
+test('source panel provides a named dialog and an isolated external link', () => {
+  const doc = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html')
+  expect(doc.querySelector('#discussion')?.getAttribute('aria-labelledby')).toBe('storyTitle')
+  expect(doc.querySelector('#discussion form')?.getAttribute('method')).toBe('dialog')
+  const link = doc.querySelector<HTMLAnchorElement>('#storyLink')!
+  expect(link.target).toBe('_blank')
+  expect(link.relList.contains('noopener')).toBe(true)
 })

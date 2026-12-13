@@ -18,8 +18,10 @@ export class HackerNews implements NewsSource {
     if (!rows.length) throw new Error('No story rows')
     return rows.toArray().map(function story(element) {
       const row = $(element)
+      const id = row.attr('id')
       const details = row.next().find('.subtext')
       return {
+        ...(id && /^[1-9][0-9]*$/.test(id) ? { discussionPath: `/item?id=${id}` } : {}),
         rank: number(row.find('.rank').text()),
         title: row.find('.titleline > a').first().text().trim(),
         points: number(details.find('.score').text()),

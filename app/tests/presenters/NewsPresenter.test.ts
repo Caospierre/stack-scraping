@@ -49,3 +49,9 @@ test('uses local time, localized month, timezone and filter without inventing ti
     new NewsPresenter({ language: 'en', t: (...[key]) => key }).requested(stamp, 'short'),
   ).toContain('Dec')
 })
+
+test('only allows an exact Hacker News item path with a positive ID', () => {
+  expect(presenter.discussionUrl('/item?id=123')).toBe('https://news.ycombinator.com/item?id=123')
+  for (const path of [undefined, '//example.com', '/item?id=3&extra=4', '/item?id=0'])
+    expect(presenter.discussionUrl(path)).toBeNull()
+})

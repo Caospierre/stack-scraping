@@ -1,4 +1,7 @@
 {
+  "openSource": "Ver discusión en Hacker News ↗",
+  "closeSource": "Cerrar detalles de la noticia",
+  "discussionNote": "Se abre en otra pestaña. Los puntos y comentarios pueden haber cambiado desde la consulta.",
   "download": "Descargar CSV",
   "timestamp": "Fecha y hora (UTC)",
   "filter": "Filtro",
@@ -30,7 +33,7 @@
   "points": "Puntos",
   "comments": "Comentarios",
   "back": "Volver al resumen ↑",
-  "rulesText": "Los filtros siempre usan el título original. Se ignoran los símbolos sueltos. Los términos unidos por guion y las contracciones cuentan como una palabra. «This is - a self-explained example» tiene cinco palabras.",
+  "rulesText": "Los filtros siempre usan el título original. Cada grupo separado por espacios que contenga una letra o un número cuenta como una palabra. Se ignoran los símbolos sueltos. Node.js, A/B y self-explained cuentan como una palabra cada uno. «This is - a self-explained example» tiene cinco palabras.",
   "fieldsText": "La posición original va del 1 al 30. Los títulos se conservan en su idioma original. Los puntos miden la popularidad y los comentarios indican el número de respuestas. Los empates conservan el orden original.",
   "order_all": "Posición original ↑",
   "order_long": "Comentarios ↓",

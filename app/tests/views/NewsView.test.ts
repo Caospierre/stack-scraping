@@ -2,9 +2,15 @@ import { readFileSync } from 'node:fs'
 import { vi, test, expect, beforeEach } from 'vitest'
 import { showRequest, translate, bind, highlight, render } from '../../src/views/NewsView.ts'
 
-const mock = vi.hoisted(() => ({ target: vi.fn(), requested: vi.fn(), table: vi.fn() }))
+const mock = vi.hoisted(() => ({
+  discussionUrl: vi.fn(),
+  target: vi.fn(),
+  requested: vi.fn(),
+  table: vi.fn(),
+}))
 vi.mock('../../src/presenters/NewsPresenter.ts', () => ({
   NewsPresenter: class {
+    discussionUrl = mock.discussionUrl
     target = mock.target
     requested = mock.requested
     table = mock.table
@@ -145,4 +151,39 @@ test('download click is enabled only for completed rows', () => {
   render('all', 'live', [])
   $('#download').click()
   expect(download).toHaveBeenCalledOnce()
+})
+
+test('a title opens the exact discussion panel without sending another query', () => {
+  const change = vi.fn()
+  bind(change, vi.fn(), vi.fn())
+  const dialog = $<HTMLDialogElement>('#discussion')
+  for (const panel of [dialog, $<HTMLDialogElement>('#inspector')]) {
+    panel.show = vi.fn(() => {
+      panel.open = true
+    })
+    panel.close = vi.fn(() => {
+      panel.open = false
+    })
+  }
+  const row = { rank: 3, title: '<test>', points: 5, comments: 6, discussionPath: '/item?id=142' }
+  mock.table.mockReturnValue({ cells: [[3, row.title, 5, 6]] })
+  mock.discussionUrl.mockReturnValueOnce('https://news.ycombinator.com/item?id=142')
+  render('short', 'live', [row])
+  $('.story-title').click()
+  expect(mock.discussionUrl).toHaveBeenCalledWith(row.discussionPath)
+  expect(dialog.show).toHaveBeenCalledOnce()
+  expect($('#storyTitle').textContent).toBe(row.title)
+  expect($('#storyLink').getAttribute('href')).toBe('https://news.ycombinator.com/item?id=142')
+  $('.story-title').click()
+  expect(dialog.open).toBe(false)
+  $('#terminal').click()
+  $('.story-title').click()
+  expect($('#terminal').getAttribute('aria-expanded')).toBe('false')
+  expect(document.querySelectorAll('dialog[open]')).toHaveLength(1)
+  $('#terminal').click()
+  expect(dialog.open).toBe(false)
+  $('.story-title').click()
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  expect(dialog.open).toBe(false)
+  expect(change).not.toHaveBeenCalled()
 })

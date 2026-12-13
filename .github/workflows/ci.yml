@@ -69,11 +69,50 @@ jobs:
           DATABASE_URL: postgresql://postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/stack_ci
         run: npm run migrate && npm run migrate && npm run integration
 
+  browser:
+    name: Chrome end-to-end tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: stack_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d stack_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci && npm --prefix api ci && npm --prefix app ci
+      - run: npm --prefix api run build
+      - name: Verify the UI, API, downloads and recovery in headless Chrome
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/stack_ci
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          npm run migrate
+          node --import ./integration/fixture.mts app/node_modules/vite/bin/vite.js app --host 127.0.0.1 --config vite.config.ts --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/ -o /dev/null
+          kill -0 "$server"
+          npm run browser
+          npm run states
+
   build:
     name: Typecheck and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [backend, frontend, integration]
+    needs: [backend, frontend, integration, browser]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -88,7 +127,7 @@ jobs:
       - run: git diff --exit-code -- api/models
 
   production:
-    needs: [backend, frontend, integration, build]
+    needs: [backend, frontend, integration, browser, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20

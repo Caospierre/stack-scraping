@@ -51,3 +51,22 @@ test('word count ignores translated titles', () => {
   assert.deepEqual(select([row], 'short'), [row])
   assert.deepEqual(select([row], 'long'), [])
 })
+
+test('counts whitespace-separated tokens containing letters or numbers once', () => {
+  assert.equal(wordCount(''), 0)
+  assert.equal(wordCount('  Node.js\tA/B  \n 3.14\u00a0C++   🚀  '), 4)
+  assert.equal(wordCount('¿Qué? ¡sí! — 漢字 ١٢'), 4)
+})
+
+test('internal punctuation does not move a five-word title into the long filter', () => {
+  const short = ['Node.js', 'A/B', 'self-explained', 'v2.0'].map((term, index) => ({
+    rank: index + 1,
+    title: 'One two — three four ' + term,
+    points: 10,
+    comments: 0,
+  }))
+  const long = { ...short[0], rank: 5, title: 'One two three four Node.js today' }
+  const stories = [...short, long]
+  assert.deepEqual(select(stories, 'short'), short)
+  assert.deepEqual(select(stories, 'long'), [long])
+})
